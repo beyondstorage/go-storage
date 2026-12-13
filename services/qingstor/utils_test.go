@@ -15,6 +15,7 @@ import (
 	"go.beyondstorage.io/endpoint"
 	"go.beyondstorage.io/v5/pairs"
 	"go.beyondstorage.io/v5/services"
+	"go.beyondstorage.io/v5/types"
 )
 
 func Test_New(t *testing.T) {
@@ -175,6 +176,28 @@ func TestHandleQingStorError(t *testing.T) {
 			})
 		}
 	}
+}
+
+func TestFormatPutObjectInput(t *testing.T) {
+	client := &Storage{}
+
+	t.Run("without content type", func(t *testing.T) {
+		opt, err := client.parsePairStorageWrite(nil)
+		assert.NoError(t, err)
+
+		input, err := client.formatPutObjectInput(1, opt)
+		assert.NoError(t, err)
+		assert.Nil(t, input.ContentType)
+	})
+
+	t.Run("with content type", func(t *testing.T) {
+		opt, err := client.parsePairStorageWrite([]types.Pair{pairs.WithContentType("text/plain")})
+		assert.NoError(t, err)
+
+		input, err := client.formatPutObjectInput(1, opt)
+		assert.NoError(t, err)
+		assert.Equal(t, "text/plain", service.StringValue(input.ContentType))
+	})
 }
 
 func Test_isObjectDirectory(t *testing.T) {
